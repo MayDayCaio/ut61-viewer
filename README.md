@@ -16,6 +16,8 @@ The official UNI-T software only runs on Windows. UT61 Viewer gives Mac users a 
 - **Hold** (Space), **Reset** (⌘R) and **Export CSV** (⌘S)
 - Clear connection status: cable unplugged, cable in use by another app, USB output off on the meter, or cable not responding
 - Keeps reading while the window is hidden or on another desktop
+- Settings (⌘,): language, chart history, update rate and keep window on top
+- Available in English, Spanish and Brazilian Portuguese. It follows the macOS language by default, and you can change it in Settings
 
 ## Supported hardware
 

@@ -27,6 +27,11 @@ final class MeterHID {
     private let inputBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: reportSize)
     private let writeQueue = DispatchQueue(label: "ut61.hid.write")
     private var pollTimer: Timer?
+
+    /// Seconds between measurement requests.
+    var pollInterval: TimeInterval = 0.25 {
+        didSet { if pollTimer != nil { schedulePoll() } }
+    }
     private var writeInFlight = false
     private var failedWrites = 0
     private var lastReport = Date.distantPast
@@ -54,7 +59,12 @@ final class MeterHID {
         }, context)
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
 
-        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in self?.tick() }
+        schedulePoll()
+    }
+
+    private func schedulePoll() {
+        pollTimer?.invalidate()
+        let timer = Timer(timeInterval: pollInterval, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(timer, forMode: .common)
         pollTimer = timer
     }
@@ -102,7 +112,7 @@ final class MeterHID {
             return
         }
         guard let dev = device else { return }
-        if state == .live, Date().timeIntervalSince(lastReport) > 1.5 { state = .waiting }
+        if state == .live, Date().timeIntervalSince(lastReport) > max(1.5, pollInterval * 3) { state = .waiting }
         guard !writeInFlight else { return }
 
         writeInFlight = true

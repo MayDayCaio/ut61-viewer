@@ -3,6 +3,9 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var model = MeterModel()
+    @AppStorage(SettingsKey.chartWindow) private var chartWindow = SettingsKey.defaultChartWindow
+    @AppStorage(SettingsKey.pollInterval) private var pollInterval = SettingsKey.defaultPollInterval
+    @AppStorage(SettingsKey.floatOnTop) private var floatOnTop = false
 
     private var accent: Color { model.frame.map { Self.accent(for: $0.info.kind) } ?? .gray }
 
@@ -21,6 +24,13 @@ struct ContentView: View {
         )
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: model.frame?.mode)
+        .background(WindowAccessor { $0.level = floatOnTop ? .floating : .normal })
+        .onAppear {
+            model.window = chartWindow
+            model.pollInterval = pollInterval
+        }
+        .onChange(of: chartWindow) { _, new in model.window = new }
+        .onChange(of: pollInterval) { _, new in model.pollInterval = new }
     }
 
     private var header: some View {
@@ -100,7 +110,7 @@ private struct DisplayCard: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text((frame?.info.title ?? "No reading").uppercased())
+                    Text(NSLocalizedString(frame?.info.title ?? "No reading", comment: "Mode title").uppercased())
                         .font(.caption.weight(.semibold))
                         .tracking(1.5)
                         .foregroundStyle(accent)
@@ -156,7 +166,7 @@ private struct StatsRow: View {
         }
     }
 
-    private func stat(_ title: String, _ value: Double?) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: Double?) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.caption).foregroundStyle(.secondary)
@@ -226,7 +236,7 @@ private struct ChartCard: View {
 private struct StatusPill: View {
     let state: LinkState
 
-    private var text: String {
+    private var text: LocalizedStringKey {
         switch state {
         case .searching: return "Plug in the cable"
         case .busy: return "Cable in use by another app"

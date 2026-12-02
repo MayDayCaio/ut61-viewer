@@ -16,6 +16,8 @@ O software oficial da UNI-T só funciona no Windows. O UT61 Viewer oferece a que
 - **Hold** (barra de espaço), **Reset** (⌘R) e **Export CSV** (⌘S)
 - Status da conexão: cabo desconectado, cabo em uso por outro app, saída USB desligada no multímetro ou cabo sem resposta
 - Continua lendo mesmo com a janela oculta ou em outra mesa
+- Ajustes (⌘,): idioma, histórico do gráfico, taxa de leitura e janela sempre no topo
+- Disponível em inglês, espanhol e português do Brasil. Por padrão usa o idioma do macOS, e você pode mudar nos Ajustes
 
 ## Hardware compatível
 

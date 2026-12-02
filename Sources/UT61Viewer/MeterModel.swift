@@ -16,7 +16,14 @@ final class MeterModel: ObservableObject {
     @Published var paused = false
 
     /// Seconds of history kept in the chart.
-    let window: TimeInterval = 120
+    @Published var window: TimeInterval = 120 {
+        didSet { trimSamples(now: Date()) }
+    }
+
+    var pollInterval: TimeInterval {
+        get { hid.pollInterval }
+        set { hid.pollInterval = newValue }
+    }
 
     private let hid = MeterHID()
     private var log: [(Date, MeterFrame)] = []
@@ -55,6 +62,10 @@ final class MeterModel: ObservableObject {
             samples.append(Sample(id: nextID, date: now, value: value))
             nextID += 1
         }
+        trimSamples(now: now)
+    }
+
+    private func trimSamples(now: Date) {
         let cutoff = now.addingTimeInterval(-window)
         if let first = samples.firstIndex(where: { $0.date >= cutoff }), first > 0 {
             samples.removeFirst(first)

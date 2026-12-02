@@ -43,6 +43,9 @@ struct ModeInfo {
         table[mode] ?? ModeInfo(title: "Mode \(mode)", kind: .other, units: [], prefixUnverified: true)
     }
 
+    /// Every mode title, used to check that each one is translated.
+    static var allTitles: Set<String> { Set(table.values.map(\.title)) }
+
     private static let table: [Int: ModeInfo] = [
         0: .init(title: "AC Voltage", kind: .ac, units: ["V"], prefixUnverified: false),
         1: .init(title: "AC Voltage", kind: .ac, units: ["mV"], prefixUnverified: false),
