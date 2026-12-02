@@ -175,6 +175,9 @@ private struct DisplayCard: View {
                         .foregroundStyle(.secondary)
                 }
                 .opacity(state == .live || paused ? 1 : 0.35)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(verbatim: "\(mainText ?? "—") \(frame?.unit ?? "")"))
+                .accessibilityAddTraits(.updatesFrequently)
                 if let referenceText {
                     Text("Reference: \(referenceText)")
                         .font(.caption)
@@ -207,6 +210,7 @@ private struct StatsRow: View {
                     Text("\(model.samples.count)")
                         .font(.title2.weight(.semibold)).monospacedDigit()
                 }
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -223,6 +227,7 @@ private struct StatsRow: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -322,5 +327,7 @@ struct StatusPill: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
         .background(Capsule().fill(Color.white.opacity(0.07)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }

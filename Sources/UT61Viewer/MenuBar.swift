@@ -9,6 +9,9 @@ struct MenuBarLabel: View {
             Image(systemName: model.alarm == .ok ? "gauge.with.needle" : "exclamationmark.triangle.fill")
             Text(verbatim: text).monospacedDigit()
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: model.alarm == .ok ? text
+            : "\(NSLocalizedString(model.alarm == .above ? "Above limit" : "Below limit", comment: "")): \(text)"))
     }
 
     private var text: String {

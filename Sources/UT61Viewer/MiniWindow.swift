@@ -80,6 +80,7 @@ struct MiniView: View {
                     Image(systemName: model.alarm == .above ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                         .font(.system(size: 11))
                         .foregroundStyle(.red)
+                        .accessibilityLabel(model.alarm == .above ? "Above limit" : "Below limit")
                 }
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -110,6 +111,9 @@ struct MiniView: View {
                               lineWidth: model.alarm == .ok ? 1 : 2)
         )
         .preferredColorScheme(.dark)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityAction(named: Text("Open UT61 Viewer"), openMain)
         .onTapGesture(count: 2, perform: openMain)
     }
 }
