@@ -13,13 +13,18 @@ O software oficial da UNI-T só funciona no Windows. O UT61 Viewer oferece a que
 - Valor em destaque com o modo de medição e a unidade
 - Mínimo, máximo, média e número de amostras
 - Gráfico ao vivo dos últimos 120 segundos
-- **Hold** (barra de espaço), **Reset** (⌘R) e **Export CSV** (⌘S)
+- **Hold** (barra de espaço) congela a leitura
+- Modo **relativo** (⌘D): mostra a diferença em relação a um valor de referência, como a tecla REL do multímetro
+- Menu **Multímetro** com todas as ações e seus atalhos: Redefinir estatísticas (⌘R), Minijanela (⇧⌘M), Exportar CSV (⌘S) e Exportar imagem do gráfico (⌘E)
+- Exporte as leituras em CSV ou o gráfico como imagem PNG
 - Status da conexão: cabo desconectado, cabo em uso por outro app, saída USB desligada no multímetro ou cabo sem resposta
 - Continua lendo mesmo com a janela oculta ou em outra mesa
 - Ajustes (⌘,): idioma, histórico do gráfico, taxa de leitura, janela sempre no topo e leitura na barra de menus
 - Leitura ao vivo na barra de menus, que continua funcionando mesmo com a janela principal fechada
 - Minijanela (⇧⌘M): uma leitura pequena e flutuante, sempre no topo e em todas as mesas. Clique duas vezes para abrir a janela principal
 - Alarmes: defina um limite inferior e/ou superior e receba um som e uma notificação quando a leitura sair da faixa
+- Procura uma versão nova no GitHub uma vez por dia (você pode desligar nos Ajustes), e **Procurar atualizações…** no menu do app
+- Rótulos do VoiceOver para a leitura, o status e a minijanela
 - Disponível em inglês, espanhol e português do Brasil. Por padrão usa o idioma do macOS, e você pode mudar nos Ajustes
 
 ## Hardware compatível
@@ -102,7 +107,13 @@ Códigos de modo: `0` V AC, `1` mV AC, `2` V DC, `3` mV DC, `4` Hz, `5` ciclo de
 
 Os prefixos de unidade para resistência, capacitância e frequência são deduzidos do código de faixa e ainda não foram verificados com um multímetro real. Correções são bem-vindas.
 
+## Privacidade
+
+O app só se comunica com o multímetro por USB. A única requisição de rede é a busca de atualizações, que pergunta ao `api.github.com` pela versão mais recente deste projeto. Não envia nada sobre você nem sobre suas leituras, e você pode desligá-la nos Ajustes.
+
 ## Contribuindo
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) e o [registro de mudanças](CHANGELOG.md).
 
 Issues e pull requests são bem-vindos, principalmente para:
 

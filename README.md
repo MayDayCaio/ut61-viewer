@@ -13,13 +13,18 @@ The official UNI-T software only runs on Windows. UT61 Viewer gives Mac users a 
 - Large live display with the measurement mode and unit
 - Min, max, average and sample count
 - Live chart of the last 120 seconds
-- **Hold** (Space), **Reset** (⌘R) and **Export CSV** (⌘S)
+- **Hold** (Space) freezes the reading
+- **Relative** mode (⌘D) shows the difference from a reference value, like the REL key on the meter
+- **Meter** menu with every action and its shortcut: Reset Statistics (⌘R), Mini Window (⇧⌘M), Export CSV (⌘S) and Export Chart Image (⌘E)
+- Export the readings as CSV or the chart as a PNG image
 - Clear connection status: cable unplugged, cable in use by another app, USB output off on the meter, or cable not responding
 - Keeps reading while the window is hidden or on another desktop
 - Settings (⌘,): language, chart history, update rate, keep window on top and menu bar reading
 - Live reading in the menu bar, which keeps working when the main window is closed
 - Mini window (⇧⌘M): a small floating reading that stays on top on every desktop. Double-click it to open the main window
 - Alarms: set a low and/or high limit and get a sound and a notification when the reading goes out of range
+- Checks GitHub once a day for a new version (you can turn it off in Settings), and **Check for Updates…** in the app menu
+- VoiceOver labels for the reading, the status and the mini window
 - Available in English, Spanish and Brazilian Portuguese. It follows the macOS language by default, and you can change it in Settings
 
 ## Supported hardware
@@ -102,9 +107,13 @@ Mode codes: `0` AC V, `1` AC mV, `2` DC V, `3` DC mV, `4` Hz, `5` duty %, `6` Ω
 
 The unit prefixes for resistance, capacitance and frequency are inferred from the range code and have not been verified on a real meter yet. Corrections are welcome.
 
+## Privacy
+
+The app only talks to the meter over USB. The only network request is the update check, which asks `api.github.com` for the latest release of this project. It sends nothing about you or your readings, and you can turn it off in Settings.
+
 ## Contributing
 
-Issues and pull requests are welcome, especially:
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). Issues and pull requests are welcome, especially:
 
 - Testing with a UT61D+ or UT61E+
 - Support for the CP2110 cable

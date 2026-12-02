@@ -13,13 +13,18 @@ El software oficial de UNI-T solo funciona en Windows. UT61 Viewer ofrece a los 
 - Valor en grande con el modo de medida y la unidad
 - Mínimo, máximo, media y número de muestras
 - Gráfica en directo de los últimos 120 segundos
-- **Hold** (barra espaciadora), **Reset** (⌘R) y **Export CSV** (⌘S)
+- **Hold** (barra espaciadora) congela la lectura
+- Modo **relativo** (⌘D): muestra la diferencia con un valor de referencia, como la tecla REL del multímetro
+- Menú **Multímetro** con todas las acciones y sus atajos: Restablecer estadísticas (⌘R), Mini ventana (⇧⌘M), Exportar CSV (⌘S) y Exportar imagen de la gráfica (⌘E)
+- Exporta las lecturas en CSV o la gráfica como imagen PNG
 - Estado de la conexión: cable desconectado, cable ocupado por otra app, salida USB apagada en el multímetro o cable que no responde
 - Sigue leyendo aunque la ventana esté oculta o en otro escritorio
 - Ajustes (⌘,): idioma, historial de la gráfica, frecuencia de lectura, ventana siempre encima y lectura en la barra de menús
 - Lectura en directo en la barra de menús, que sigue funcionando aunque cierres la ventana principal
 - Mini ventana (⇧⌘M): una lectura pequeña y flotante, siempre encima y en todos los escritorios. Con doble clic se abre la ventana principal
 - Alarmas: fija un límite inferior y/o superior y recibe un sonido y una notificación cuando la lectura se sale del rango
+- Busca una versión nueva en GitHub una vez al día (puedes desactivarlo en Ajustes), y **Buscar actualizaciones…** en el menú de la app
+- Etiquetas de VoiceOver para la lectura, el estado y la mini ventana
 - Disponible en inglés, español y portugués de Brasil. Por defecto usa el idioma de macOS, y puedes cambiarlo en Ajustes
 
 ## Hardware compatible
@@ -102,7 +107,13 @@ Códigos de modo: `0` V AC, `1` mV AC, `2` V DC, `3` mV DC, `4` Hz, `5` ciclo de
 
 Los prefijos de unidad en resistencia, capacidad y frecuencia se deducen del código de rango y aún no se han comprobado con un multímetro real. Las correcciones son bienvenidas.
 
+## Privacidad
+
+La app solo habla con el multímetro por USB. La única petición de red es la búsqueda de actualizaciones, que pregunta a `api.github.com` por la última versión de este proyecto. No envía nada sobre ti ni sobre tus lecturas, y puedes desactivarla en Ajustes.
+
 ## Contribuir
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y el [registro de cambios](CHANGELOG.md).
 
 Las issues y pull requests son bienvenidas, sobre todo para:
 
