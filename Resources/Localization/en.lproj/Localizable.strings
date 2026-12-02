@@ -64,3 +64,11 @@
 "Settings…" = "Settings…";
 "Quit UT61 Viewer" = "Quit UT61 Viewer";
 "Mini Window" = "Mini Window";
+"Meter" = "Meter";
+"Relative" = "Relative";
+"Exit Relative" = "Exit Relative";
+"Reset Statistics" = "Reset Statistics";
+"Export" = "Export";
+"Export CSV…" = "Export CSV…";
+"Export Chart Image…" = "Export Chart Image…";
+"Reference: %@" = "Reference: %@";

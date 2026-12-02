@@ -12,8 +12,9 @@ struct MenuBarLabel: View {
     }
 
     private var text: String {
-        guard model.state == .live || model.paused, let frame = model.frame else { return "—" }
-        return frame.unit.isEmpty ? frame.display : "\(frame.display) \(frame.unit)"
+        guard model.state == .live || model.paused, let frame = model.frame, let main = model.mainText else { return "—" }
+        let value = model.reference == nil ? main : "Δ\(main)"
+        return frame.unit.isEmpty ? value : "\(value) \(frame.unit)"
     }
 }
 

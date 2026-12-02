@@ -83,11 +83,11 @@ struct MiniView: View {
                 }
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: model.frame?.display ?? "– –.– –")
+                Text(verbatim: model.mainText ?? "– –.– –")
                     .font(.system(size: 40, weight: .medium, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.2), value: model.frame?.display)
+                    .animation(.snappy(duration: 0.2), value: model.mainText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(verbatim: model.frame?.unit ?? "")

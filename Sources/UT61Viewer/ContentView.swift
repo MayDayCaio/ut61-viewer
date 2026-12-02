@@ -11,7 +11,8 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 14) {
             header
-            DisplayCard(frame: model.frame, state: model.state, paused: model.paused, accent: accent,
+            DisplayCard(frame: model.frame, mainText: model.mainText, referenceText: model.referenceText,
+                        state: model.state, paused: model.paused, accent: accent,
                         alarm: model.alarm, alarmLimit: model.alarmLimitText)
             StatsRow(model: model, unit: model.frame?.unit ?? "", decimals: model.frame?.decimals, accent: accent)
             ChartCard(samples: model.samples, unit: model.frame?.unit ?? "", accent: accent, window: model.window)
@@ -49,30 +50,39 @@ struct ContentView: View {
             .keyboardShortcut(.space, modifiers: [])
 
             Button {
+                model.toggleRelative()
+            } label: {
+                Label("Relative", systemImage: "triangle")
+            }
+            .tint(model.reference == nil ? nil : accent)
+            .buttonStyle(.bordered)
+            .disabled(model.frame?.value == nil && model.reference == nil)
+
+            Button {
                 model.resetStats()
             } label: {
                 Label("Reset", systemImage: "arrow.counterclockwise")
             }
-            .keyboardShortcut("r", modifiers: .command)
 
             Spacer()
 
             Button {
                 MiniPanel.shared.show(model: model) {
-                openWindow(id: "main")
-                NSApp.activate()
-            }
+                    openWindow(id: "main")
+                    NSApp.activate()
+                }
             } label: {
                 Label("Mini Window", systemImage: "pip.enter")
             }
-            .keyboardShortcut("m", modifiers: [.command, .shift])
 
-            Button {
-                model.exportCSV()
+            Menu {
+                Button("Export CSV…") { model.exportCSV() }
+                Button("Export Chart Image…") { model.exportChartImage() }
+                    .disabled(model.samples.count < 2)
             } label: {
-                Label("Export CSV", systemImage: "square.and.arrow.down")
+                Label("Export", systemImage: "square.and.arrow.up")
             }
-            .keyboardShortcut("s", modifiers: .command)
+            .fixedSize()
         }
         .controlSize(.large)
     }
@@ -107,6 +117,8 @@ private struct Card<Content: View>: View {
 
 private struct DisplayCard: View {
     let frame: MeterFrame?
+    let mainText: String?
+    let referenceText: String?
     let state: LinkState
     let paused: Bool
     let accent: Color
@@ -135,6 +147,13 @@ private struct DisplayCard: View {
                                 .foregroundStyle(.red)
                         }
                     }
+                    if referenceText != nil {
+                        Text(verbatim: "Δ REL")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill(accent.opacity(0.25)))
+                            .foregroundStyle(accent)
+                    }
                     if paused {
                         Text("HOLD")
                             .font(.caption.weight(.bold))
@@ -144,18 +163,23 @@ private struct DisplayCard: View {
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(frame?.display ?? "– – . – –")
+                    Text(verbatim: mainText ?? "– – . – –")
                         .font(.system(size: 104, weight: .medium, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                        .animation(.snappy(duration: 0.2), value: frame?.display)
+                        .animation(.snappy(duration: 0.2), value: mainText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text(frame?.unit ?? "")
+                    Text(verbatim: frame?.unit ?? "")
                         .font(.system(size: 40, weight: .regular, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
                 .opacity(state == .live || paused ? 1 : 0.35)
+                if let referenceText {
+                    Text("Reference: \(referenceText)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let frame, frame.info.prefixUnverified {
                     Text("Range \(frame.range) · check the unit prefix on the meter")
                         .font(.caption)
@@ -223,34 +247,45 @@ private struct ChartCard: View {
                         .foregroundStyle(.tertiary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    Chart(samples) { s in
-                        AreaMark(x: .value("Time", s.date), y: .value(unit, s.value))
-                            .interpolationMethod(.monotone)
-                            .foregroundStyle(
-                                LinearGradient(colors: [accent.opacity(0.35), accent.opacity(0.0)],
-                                               startPoint: .top, endPoint: .bottom)
-                            )
-                        LineMark(x: .value("Time", s.date), y: .value(unit, s.value))
-                            .interpolationMethod(.monotone)
-                            .foregroundStyle(accent)
-                            .lineStyle(StrokeStyle(lineWidth: 2))
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) {
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
-                            AxisValueLabel(format: .dateTime.hour().minute().second())
-                        }
-                    }
-                    .chartYAxis {
-                        AxisMarks(position: .leading) {
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
-                            AxisValueLabel()
-                        }
-                    }
+                    SamplesChart(samples: samples, unit: unit, accent: accent)
                 }
             }
             .frame(minHeight: 220)
+        }
+    }
+}
+
+/// Line chart of the readings, shared by the window and the image export.
+struct SamplesChart: View {
+    let samples: [Sample]
+    let unit: String
+    let accent: Color
+
+    var body: some View {
+        Chart(samples) { s in
+            AreaMark(x: .value("Time", s.date), y: .value(unit, s.value))
+                .interpolationMethod(.monotone)
+                .foregroundStyle(
+                    LinearGradient(colors: [accent.opacity(0.35), accent.opacity(0.0)],
+                                   startPoint: .top, endPoint: .bottom)
+                )
+            LineMark(x: .value("Time", s.date), y: .value(unit, s.value))
+                .interpolationMethod(.monotone)
+                .foregroundStyle(accent)
+                .lineStyle(StrokeStyle(lineWidth: 2))
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 5)) {
+                AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                AxisValueLabel(format: .dateTime.hour().minute().second())
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading) {
+                AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                AxisValueLabel()
+            }
         }
     }
 }

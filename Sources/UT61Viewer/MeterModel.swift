@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import SwiftUI
 import UniformTypeIdentifiers
 
 struct Sample: Identifiable {
@@ -15,6 +16,8 @@ final class MeterModel: ObservableObject {
     @Published private(set) var samples: [Sample] = []
     @Published var paused = false
     @Published private(set) var alarm: AlarmLevel = .ok
+    /// Reference value for relative (Δ) mode; nil when off.
+    @Published private(set) var reference: Double?
 
     /// Seconds of history kept in the chart.
     @Published var window: TimeInterval = 120 {
@@ -103,6 +106,26 @@ final class MeterModel: ObservableObject {
         samples.removeAll()
     }
 
+    /// Turns relative mode on (using the current reading as reference) or off.
+    func toggleRelative() {
+        reference = reference == nil ? frame?.value : nil
+    }
+
+    /// Main readout: what the meter shows, or the Δ against the reference in relative mode.
+    var mainText: String? {
+        guard let frame else { return nil }
+        if let reference, let value = frame.value {
+            return Relative.delta(value: value, reference: reference, decimals: frame.decimals)
+        }
+        return frame.display
+    }
+
+    var referenceText: String? {
+        guard let reference else { return nil }
+        let number = frame?.decimals.map { String(format: "%.*f", $0, reference) } ?? String(format: "%g", reference)
+        return "\(number) \(frame?.unit ?? "")"
+    }
+
     private func handle(_ bytes: [UInt8]) {
         guard !paused, let new = MeterFrame.parse(bytes) else { return }
         // A different mode or unit makes old samples incomparable.
@@ -110,6 +133,7 @@ final class MeterModel: ObservableObject {
             samples.removeAll()
             alarmTracker.reset()
             alarm = .ok
+            reference = nil
         }
         let now = Date()
         frame = new
@@ -141,6 +165,35 @@ final class MeterModel: ObservableObject {
             csv += "\(iso.string(from: date)),\(f.info.title),\(f.display),\(f.unit)\n"
         }
         try? csv.write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    func exportChartImage() {
+        guard samples.count >= 2, let frame, let first = samples.first, let last = samples.last else {
+            NSSound.beep()
+            return
+        }
+        let range = DateIntervalFormatter()
+        range.dateStyle = .medium
+        range.timeStyle = .medium
+        let view = ChartExportView(
+            title: "UT61 Viewer · \(NSLocalizedString(frame.info.title, comment: "Mode title"))",
+            subtitle: range.string(from: first.date, to: last.date),
+            samples: samples,
+            unit: frame.unit,
+            accent: ContentView.accent(for: frame.info.kind)
+        )
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        guard let image = renderer.nsImage,
+              let tiff = image.tiffRepresentation,
+              let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+        else { return }
+
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.nameFieldStringValue = "ut61-\(Self.fileStamp.string(from: Date())).png"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        try? png.write(to: url)
     }
 
     private static let fileStamp: DateFormatter = {

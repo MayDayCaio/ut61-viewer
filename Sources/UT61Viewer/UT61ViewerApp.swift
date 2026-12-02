@@ -14,6 +14,7 @@ struct UT61ViewerApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 680, height: 760)
+        .commands { MeterCommands(model: model) }
 
         Settings {
             SettingsView()
