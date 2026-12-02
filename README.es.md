@@ -33,7 +33,15 @@ Para saber qué cable tienes, ejecuta `system_profiler SPUSBDataType` y busca `W
 - macOS 14 Sonoma o posterior
 - Xcode con Swift 6 (solo para compilar desde el código fuente)
 
-## Compilar y ejecutar
+## Instalación
+
+1. Descarga el último `UT61-Viewer-vX.Y.Z.dmg` desde [Releases](https://github.com/MayDayCaio/ut61-viewer/releases/latest).
+2. Abre la imagen de disco y arrastra **UT61 Viewer** a **Aplicaciones**.
+3. Abre la app. La primera vez, macOS avisa de que no puede verificar al desarrollador, porque la app no está notarizada por Apple. Ve a **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el final y pulsa **Abrir igualmente**.
+
+La app es un binario universal y funciona en Macs con Apple silicon y con Intel.
+
+## Compilar desde el código fuente
 
 ```sh
 git clone https://github.com/MayDayCaio/ut61-viewer.git
@@ -42,13 +50,11 @@ cd ut61-viewer
 open "UT61 Viewer.app"
 ```
 
-Para ejecutar los tests:
+Ejecuta los tests con `swift test`. Para crear la imagen de disco, ejecuta `scripts/make-dmg.sh` después de `./build-app.sh`.
 
-```sh
-swift test
-```
+## Publicar una versión
 
-La app no está firmada con un Developer ID. Si descargas una compilación de los artefactos de la CI en lugar de compilarla tú, es posible que macOS la bloquee la primera vez: haz clic derecho sobre la app y elige **Abrir**.
+Sube un tag, por ejemplo `v1.0.0`. El workflow de release pasa los tests, compila la app y publica el `.dmg` en GitHub Releases.
 
 ## Uso
 

@@ -33,7 +33,15 @@ To find out which cable you have, run `system_profiler SPUSBDataType` and look f
 - macOS 14 Sonoma or later
 - Xcode with Swift 6 (only to build from source)
 
-## Build and run
+## Install
+
+1. Download the latest `UT61-Viewer-vX.Y.Z.dmg` from [Releases](https://github.com/MayDayCaio/ut61-viewer/releases/latest).
+2. Open the disk image and drag **UT61 Viewer** to **Applications**.
+3. Open the app. The first time, macOS warns that it cannot verify the developer, because the app is not notarized by Apple. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+The app is a universal binary and runs on both Apple silicon and Intel Macs.
+
+## Build from source
 
 ```sh
 git clone https://github.com/MayDayCaio/ut61-viewer.git
@@ -42,13 +50,11 @@ cd ut61-viewer
 open "UT61 Viewer.app"
 ```
 
-Run the tests with:
+Run the tests with `swift test`. To build the disk image, run `scripts/make-dmg.sh` after `./build-app.sh`.
 
-```sh
-swift test
-```
+## Releasing
 
-The app is not signed with a Developer ID. If you download a build from the CI artifacts instead of building it yourself, macOS may block it the first time: right-click the app and choose **Open**.
+Push a tag such as `v1.0.0`. The release workflow runs the tests, builds the app and publishes the `.dmg` on GitHub Releases.
 
 ## Usage
 
