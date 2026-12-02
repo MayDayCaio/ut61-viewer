@@ -25,3 +25,11 @@ swift test          # parser tests
 - Only one program can use the cable at a time.
 - If the status shows "Cable not responding", unplug and replug the cable.
 - Unit prefixes for resistance, capacitance and frequency are inferred from the range code and have not been verified on a real meter yet.
+
+## License
+
+[MIT](LICENSE)
+
+## Disclaimer
+
+This is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by UNI-T (Uni-Trend Technology). UNI-T and UT61 are trademarks of their respective owner and are used here only to describe compatible hardware.
