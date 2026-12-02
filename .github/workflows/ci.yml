@@ -20,10 +20,10 @@ jobs:
       - name: Build app bundle
         run: ./build-app.sh
 
-      - name: Package app
-        run: ditto -c -k --keepParent "UT61 Viewer.app" UT61-Viewer.zip
+      - name: Build disk image
+        run: scripts/make-dmg.sh UT61-Viewer.dmg
 
       - uses: actions/upload-artifact@v4
         with:
           name: UT61-Viewer
-          path: UT61-Viewer.zip
+          path: UT61-Viewer.dmg
