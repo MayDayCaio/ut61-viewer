@@ -16,42 +16,75 @@ final class MiniPanel {
         panel?.orderFrontRegardless()
     }
 
+    func close() {
+        panel?.orderOut(nil)
+    }
+
     private func makePanel(model: MeterModel, openMain: @escaping () -> Void) -> NSPanel {
-        let hosting = NSHostingView(rootView: MiniView(openMain: openMain).environmentObject(model))
-        let size = hosting.fittingSize
-        let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.nonactivatingPanel, .titled, .closable, .fullSizeContentView],
+        let panel = MiniNSPanel(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
+        let view = MiniView(openMain: openMain, close: { [weak self] in self?.close() })
+        let hosting = MiniHostingView(rootView: view.environmentObject(model))
+        hosting.onDoubleClick = openMain
+        let size = hosting.fittingSize
+        panel.setContentSize(size)
+        panel.contentView = hosting
         panel.title = "UT61 Viewer Mini"
-        panel.titleVisibility = .hidden
-        panel.titlebarAppearsTransparent = true
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.hidesOnDeactivate = false
-        panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
-        panel.standardWindowButton(.zoomButton)?.isHidden = true
-        panel.contentView = hosting
 
-        if let screen = NSScreen.main?.visibleFrame {
+        if !panel.setFrameUsingName("MiniPanel"), let screen = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(NSPoint(x: screen.maxX - size.width - 16, y: screen.maxY - size.height - 16))
         }
+        panel.setFrameAutosaveName("MiniPanel")
         return panel
     }
 }
 
-/// Compact reading shown in the mini panel. Double-click opens the main window.
+/// Borderless panels refuse key status by default, which blocks clicks on their buttons.
+private final class MiniNSPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
+/// Moves the panel with the native window drag. SwiftUI keeps the mouse events,
+/// so AppKit's "movable by background" does not work on a hosting view.
+private final class MiniHostingView<Content: View>: NSHostingView<Content> {
+    var onDoubleClick: (() -> Void)?
+
+    /// Top-right corner where the close button lives; clicks there go to SwiftUI.
+    private var closeButtonArea: NSRect {
+        NSRect(x: bounds.maxX - 40, y: isFlipped ? 0 : bounds.maxY - 34, width: 40, height: 34)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if closeButtonArea.contains(point) {
+            super.mouseDown(with: event)
+        } else if event.clickCount == 2 {
+            onDoubleClick?()
+        } else {
+            window?.performDrag(with: event)
+            window?.saveFrame(usingName: "MiniPanel")
+        }
+    }
+}
+
+/// Compact reading shown in the mini panel. Drag to move, double-click to open the main window.
 struct MiniView: View {
     @EnvironmentObject private var model: MeterModel
     let openMain: () -> Void
+    let close: () -> Void
+    @State private var hovering = false
 
     private var accent: Color {
         model.frame.map { ContentView.accent(for: $0.info.kind) } ?? .gray
@@ -82,6 +115,15 @@ struct MiniView: View {
                         .foregroundStyle(.red)
                         .accessibilityLabel(model.alarm == .above ? "Above limit" : "Below limit")
                 }
+                Button(action: close) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Close")
+                .accessibilityLabel("Close")
+                .opacity(hovering ? 1 : 0.35)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: model.mainText ?? "– –.– –")
@@ -98,7 +140,7 @@ struct MiniView: View {
             .opacity(live ? 1 : 0.4)
         }
         .padding(.horizontal, 14)
-        .padding(.top, 22)
+        .padding(.top, 10)
         .padding(.bottom, 10)
         .frame(width: 240, alignment: .leading)
         .background(
@@ -114,6 +156,12 @@ struct MiniView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAction(named: Text("Open UT61 Viewer"), openMain)
-        .onTapGesture(count: 2, perform: openMain)
+        .accessibilityAction(named: Text("Close"), close)
+        .onHover { hovering = $0 }
+        .contextMenu {
+            Button("Open UT61 Viewer", action: openMain)
+            Button("Close", action: close)
+        }
+
     }
 }
