@@ -34,6 +34,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <array><string>en</string><string>es</string><string>pt-BR</string></array>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 MayDayCaio · MIT License</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

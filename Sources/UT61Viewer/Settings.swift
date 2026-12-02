@@ -7,6 +7,7 @@ enum SettingsKey {
     static let pollInterval = "pollInterval"
     static let floatOnTop = "floatOnTop"
     static let showInMenuBar = "showInMenuBar"
+    static let checkForUpdates = "checkForUpdates"
     static let alarmEnabled = "alarmEnabled"
     static let alarmLowEnabled = "alarmLowEnabled"
     static let alarmLow = "alarmLow"
@@ -70,6 +71,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.pollInterval) private var pollInterval = SettingsKey.defaultPollInterval
     @AppStorage(SettingsKey.floatOnTop) private var floatOnTop = false
     @AppStorage(SettingsKey.showInMenuBar) private var showInMenuBar = true
+    @AppStorage(SettingsKey.checkForUpdates) private var checkForUpdates = true
     @AppStorage(SettingsKey.alarmEnabled) private var alarmEnabled = false
     @AppStorage(SettingsKey.alarmLowEnabled) private var alarmLowEnabled = false
     @AppStorage(SettingsKey.alarmLow) private var alarmLow = 0.0
@@ -138,6 +140,19 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+
+            Section {
+                Toggle("Check for updates automatically", isOn: $checkForUpdates)
+                HStack {
+                    Button("Check Now") { UpdateChecker.check(userInitiated: true) }
+                    Spacer()
+                    Link("GitHub", destination: AppInfo.repoURL)
+                }
+            } footer: {
+                Text("Asks GitHub once a day whether a new version exists. Nothing else is sent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

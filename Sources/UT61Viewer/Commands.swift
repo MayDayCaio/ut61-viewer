@@ -6,6 +6,11 @@ struct MeterCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About UT61 Viewer") { AppInfo.showAboutPanel() }
+            Button("Check for Updates…") { UpdateChecker.check(userInitiated: true) }
+        }
+
         CommandMenu("Meter") {
             // Space is bound on the window button only: as a menu shortcut it would steal
             // spaces typed in text fields and save panels.

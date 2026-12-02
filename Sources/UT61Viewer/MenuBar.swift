@@ -52,6 +52,7 @@ struct MenuBarContent: View {
 
         Divider()
 
+        Button("About UT61 Viewer") { AppInfo.showAboutPanel() }
         Button("Quit UT61 Viewer") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
