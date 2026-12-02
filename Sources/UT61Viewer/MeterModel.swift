@@ -83,7 +83,7 @@ final class MeterModel: ObservableObject {
     }
 
     static func format(_ v: Double) -> String {
-        v.formatted(.number.precision(.significantDigits(1...5)))
+        ReadingFormat.string(v, decimals: nil)
     }
 
     private func evaluateAlarm(_ value: Double) {

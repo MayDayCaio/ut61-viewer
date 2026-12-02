@@ -232,8 +232,7 @@ private struct StatsRow: View {
     }
 
     private func format(_ v: Double) -> String {
-        guard let decimals else { return MeterModel.format(v) }
-        return v.formatted(.number.precision(.fractionLength(decimals)))
+        ReadingFormat.string(v, decimals: decimals)
     }
 }
 
