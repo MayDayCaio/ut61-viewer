@@ -9,6 +9,13 @@ struct MeterFrame: Equatable {
 
     var value: Double? { Double(display.replacingOccurrences(of: " ", with: "")) }
 
+    /// Decimal places the meter is showing, so derived values use the same precision.
+    var decimals: Int? {
+        guard value != nil else { return nil }
+        guard let dot = display.firstIndex(of: ".") else { return 0 }
+        return display.distance(from: display.index(after: dot), to: display.endIndex)
+    }
+
     var info: ModeInfo { ModeInfo.forMode(mode) }
 
     var unit: String {

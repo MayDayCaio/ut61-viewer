@@ -2,18 +2,18 @@ import Charts
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var model = MeterModel()
-    @AppStorage(SettingsKey.chartWindow) private var chartWindow = SettingsKey.defaultChartWindow
-    @AppStorage(SettingsKey.pollInterval) private var pollInterval = SettingsKey.defaultPollInterval
+    @EnvironmentObject private var model: MeterModel
     @AppStorage(SettingsKey.floatOnTop) private var floatOnTop = false
+    @Environment(\.openWindow) private var openWindow
 
     private var accent: Color { model.frame.map { Self.accent(for: $0.info.kind) } ?? .gray }
 
     var body: some View {
         VStack(spacing: 14) {
             header
-            DisplayCard(frame: model.frame, state: model.state, paused: model.paused, accent: accent)
-            StatsRow(model: model, unit: model.frame?.unit ?? "", accent: accent)
+            DisplayCard(frame: model.frame, state: model.state, paused: model.paused, accent: accent,
+                        alarm: model.alarm, alarmLimit: model.alarmLimitText)
+            StatsRow(model: model, unit: model.frame?.unit ?? "", decimals: model.frame?.decimals, accent: accent)
             ChartCard(samples: model.samples, unit: model.frame?.unit ?? "", accent: accent, window: model.window)
             controls
         }
@@ -25,12 +25,6 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: model.frame?.mode)
         .background(WindowAccessor { $0.level = floatOnTop ? .floating : .normal })
-        .onAppear {
-            model.window = chartWindow
-            model.pollInterval = pollInterval
-        }
-        .onChange(of: chartWindow) { _, new in model.window = new }
-        .onChange(of: pollInterval) { _, new in model.pollInterval = new }
     }
 
     private var header: some View {
@@ -64,6 +58,16 @@ struct ContentView: View {
             Spacer()
 
             Button {
+                MiniPanel.shared.show(model: model) {
+                openWindow(id: "main")
+                NSApp.activate()
+            }
+            } label: {
+                Label("Mini Window", systemImage: "pip.enter")
+            }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
+
+            Button {
                 model.exportCSV()
             } label: {
                 Label("Export CSV", systemImage: "square.and.arrow.down")
@@ -87,6 +91,7 @@ struct ContentView: View {
 }
 
 private struct Card<Content: View>: View {
+    var highlight: Color? = nil
     @ViewBuilder var content: Content
     var body: some View {
         content
@@ -95,7 +100,7 @@ private struct Card<Content: View>: View {
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(white: 0.12)))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.06))
+                    .strokeBorder(highlight ?? Color.white.opacity(0.06), lineWidth: highlight == nil ? 1 : 2)
             )
     }
 }
@@ -105,9 +110,11 @@ private struct DisplayCard: View {
     let state: LinkState
     let paused: Bool
     let accent: Color
+    let alarm: AlarmLevel
+    let alarmLimit: String?
 
     var body: some View {
-        Card {
+        Card(highlight: alarm == .ok ? nil : .red) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(NSLocalizedString(frame?.info.title ?? "No reading", comment: "Mode title").uppercased())
@@ -115,6 +122,19 @@ private struct DisplayCard: View {
                         .tracking(1.5)
                         .foregroundStyle(accent)
                     Spacer()
+                    if alarm != .ok {
+                        Label(alarm == .above ? "Above limit" : "Below limit",
+                              systemImage: alarm == .above ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill(Color.red.opacity(0.25)))
+                            .foregroundStyle(.red)
+                        if let alarmLimit {
+                            Text(verbatim: alarmLimit)
+                                .font(.caption.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(.red)
+                        }
+                    }
                     if paused {
                         Text("HOLD")
                             .font(.caption.weight(.bold))
@@ -149,6 +169,7 @@ private struct DisplayCard: View {
 private struct StatsRow: View {
     @ObservedObject var model: MeterModel
     let unit: String
+    let decimals: Int?
     let accent: Color
 
     var body: some View {
@@ -171,7 +192,7 @@ private struct StatsRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.caption).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(value.map(Self.format) ?? "—")
+                    Text(value.map(format) ?? "—")
                         .font(.title2.weight(.semibold)).monospacedDigit()
                     Text(unit).font(.caption).foregroundStyle(.secondary)
                 }
@@ -181,8 +202,9 @@ private struct StatsRow: View {
         }
     }
 
-    static func format(_ v: Double) -> String {
-        v.formatted(.number.precision(.significantDigits(1...5)))
+    private func format(_ v: Double) -> String {
+        guard let decimals else { return MeterModel.format(v) }
+        return v.formatted(.number.precision(.fractionLength(decimals)))
     }
 }
 
@@ -233,10 +255,12 @@ private struct ChartCard: View {
     }
 }
 
-private struct StatusPill: View {
+struct StatusPill: View {
     let state: LinkState
 
-    private var text: LocalizedStringKey {
+    private var text: LocalizedStringKey { Self.text(for: state) }
+
+    static func text(for state: LinkState) -> LocalizedStringKey {
         switch state {
         case .searching: return "Plug in the cable"
         case .busy: return "Cable in use by another app"

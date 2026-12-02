@@ -38,3 +38,10 @@ private let dcVoltReport: [UInt8] = [
     r[5] = 0x30 + 1
     #expect(try #require(MeterFrame.parse(r)).unit == "kΩ")
 }
+
+@Test func decimalsFollowTheMeterDisplay() {
+    #expect(MeterFrame(mode: 2, range: 0, display: "0.002").decimals == 3)
+    #expect(MeterFrame(mode: 2, range: 1, display: "24.04").decimals == 2)
+    #expect(MeterFrame(mode: 2, range: 3, display: "1000").decimals == 0)
+    #expect(MeterFrame(mode: 6, range: 0, display: "OL").decimals == nil)
+}

@@ -6,6 +6,14 @@ enum SettingsKey {
     static let chartWindow = "chartWindow"
     static let pollInterval = "pollInterval"
     static let floatOnTop = "floatOnTop"
+    static let showInMenuBar = "showInMenuBar"
+    static let alarmEnabled = "alarmEnabled"
+    static let alarmLowEnabled = "alarmLowEnabled"
+    static let alarmLow = "alarmLow"
+    static let alarmHighEnabled = "alarmHighEnabled"
+    static let alarmHigh = "alarmHigh"
+    static let alarmSound = "alarmSound"
+    static let alarmNotify = "alarmNotify"
 
     static let defaultChartWindow: Double = 120
     static let defaultPollInterval: Double = 0.25
@@ -61,6 +69,14 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.chartWindow) private var chartWindow = SettingsKey.defaultChartWindow
     @AppStorage(SettingsKey.pollInterval) private var pollInterval = SettingsKey.defaultPollInterval
     @AppStorage(SettingsKey.floatOnTop) private var floatOnTop = false
+    @AppStorage(SettingsKey.showInMenuBar) private var showInMenuBar = true
+    @AppStorage(SettingsKey.alarmEnabled) private var alarmEnabled = false
+    @AppStorage(SettingsKey.alarmLowEnabled) private var alarmLowEnabled = false
+    @AppStorage(SettingsKey.alarmLow) private var alarmLow = 0.0
+    @AppStorage(SettingsKey.alarmHighEnabled) private var alarmHighEnabled = false
+    @AppStorage(SettingsKey.alarmHigh) private var alarmHigh = 0.0
+    @AppStorage(SettingsKey.alarmSound) private var alarmSound = true
+    @AppStorage(SettingsKey.alarmNotify) private var alarmNotify = true
 
     @State private var language = AppLanguage.current
     private let launchLanguage = AppLanguage.current
@@ -103,11 +119,42 @@ struct SettingsView: View {
                     Text("Once per second").tag(1.0)
                 }
                 Toggle("Keep window on top", isOn: $floatOnTop)
+                Toggle("Show reading in menu bar", isOn: $showInMenuBar)
+            }
+
+            Section {
+                Toggle("Alarm", isOn: $alarmEnabled)
+                    .onChange(of: alarmEnabled) { _, on in if on && alarmNotify { AlarmAlert.requestPermission() } }
+                if alarmEnabled {
+                    limitRow("Alarm when below", enabled: $alarmLowEnabled, value: $alarmLow)
+                    limitRow("Alarm when above", enabled: $alarmHighEnabled, value: $alarmHigh)
+                    Toggle("Play sound", isOn: $alarmSound)
+                    Toggle("Show notification", isOn: $alarmNotify)
+                        .onChange(of: alarmNotify) { _, on in if on { AlarmAlert.requestPermission() } }
+                }
+            } footer: {
+                if alarmEnabled {
+                    Text("Limits use the unit shown on the meter.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func limitRow(_ title: LocalizedStringKey, enabled: Binding<Bool>, value: Binding<Double>) -> some View {
+        HStack {
+            Toggle(title, isOn: enabled)
+            Spacer()
+            TextField("", value: value, format: .number)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 90)
+                .disabled(!enabled.wrappedValue)
+                .labelsHidden()
+        }
     }
 }
 

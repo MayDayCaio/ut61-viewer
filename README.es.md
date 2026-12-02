@@ -16,7 +16,10 @@ El software oficial de UNI-T solo funciona en Windows. UT61 Viewer ofrece a los 
 - **Hold** (barra espaciadora), **Reset** (⌘R) y **Export CSV** (⌘S)
 - Estado de la conexión: cable desconectado, cable ocupado por otra app, salida USB apagada en el multímetro o cable que no responde
 - Sigue leyendo aunque la ventana esté oculta o en otro escritorio
-- Ajustes (⌘,): idioma, historial de la gráfica, frecuencia de lectura y ventana siempre encima
+- Ajustes (⌘,): idioma, historial de la gráfica, frecuencia de lectura, ventana siempre encima y lectura en la barra de menús
+- Lectura en directo en la barra de menús, que sigue funcionando aunque cierres la ventana principal
+- Mini ventana (⇧⌘M): una lectura pequeña y flotante, siempre encima y en todos los escritorios. Con doble clic se abre la ventana principal
+- Alarmas: fija un límite inferior y/o superior y recibe un sonido y una notificación cuando la lectura se sale del rango
 - Disponible en inglés, español y portugués de Brasil. Por defecto usa el idioma de macOS, y puedes cambiarlo en Ajustes
 
 ## Hardware compatible
