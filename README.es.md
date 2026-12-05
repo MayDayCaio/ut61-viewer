@@ -8,6 +8,8 @@ El software oficial de UNI-T solo funciona en Windows. UT61 Viewer ofrece a los 
 
 ![Captura de UT61 Viewer](docs/screenshot.png)
 
+▶️ [Mira el vídeo promocional de 30 segundos](https://github.com/MayDayCaio/ut61-viewer/releases/download/v1.0.0/UT61-Viewer-promo-es.mp4)
+
 ## Funciones
 
 - Valor en grande con el modo de medida y la unidad

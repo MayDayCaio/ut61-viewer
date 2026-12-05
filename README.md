@@ -8,6 +8,8 @@ The official UNI-T software only runs on Windows. UT61 Viewer gives Mac users a 
 
 ![UT61 Viewer screenshot](docs/screenshot.png)
 
+▶️ [Watch the 30-second promo video (Spanish narration)](https://github.com/MayDayCaio/ut61-viewer/releases/download/v1.0.0/UT61-Viewer-promo-es.mp4)
+
 ## Features
 
 - Large live display with the measurement mode and unit
