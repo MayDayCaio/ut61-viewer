@@ -8,7 +8,7 @@ The official UNI-T software only runs on Windows. UT61 Viewer gives Mac users a 
 
 ![UT61 Viewer screenshot](docs/screenshot.png)
 
-https://github.com/user-attachments/assets/2d23f691-4344-44a8-95e2-48f60b07ec74
+https://github.com/user-attachments/assets/537f611e-a088-4218-bb37-c48bf899c99d
 
 ## Features
 

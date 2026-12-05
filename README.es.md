@@ -8,7 +8,7 @@ El software oficial de UNI-T solo funciona en Windows. UT61 Viewer ofrece a los 
 
 ![Captura de UT61 Viewer](docs/screenshot.png)
 
-https://github.com/user-attachments/assets/2d23f691-4344-44a8-95e2-48f60b07ec74
+https://github.com/user-attachments/assets/537f611e-a088-4218-bb37-c48bf899c99d
 
 ## Funciones
 
